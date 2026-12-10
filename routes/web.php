@@ -1,10 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MainController; 
 
-Route::get('/', function () {
-    return view('pages.home');
-})->name('home');
+Route::get('/', [MainController::class, 'index'])->name('home');
 
 Route::get('/about', function () {
     return view('pages.about');
@@ -17,6 +16,9 @@ Route::get('/contacts', function () {
         'Адрес' => 'г. Москва, ул. Грустная, д. 1',
         'Telegram' => '@example',
     ];
-
     return view('pages.contacts', ['contacts' => $contacts]);
 })->name('contacts');
+
+Route::get('/galery', function () {
+    return view('pages.galery');
+})->name('galery');
