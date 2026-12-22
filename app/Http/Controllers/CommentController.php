@@ -16,12 +16,15 @@ class CommentController extends Controller
     {
         Gate::authorize('create-comment');
 
-        $article->comments()->create([
+       $article->comments()->create([
             'user_id' => $request->user()->id,
             'text' => $request->validated('text'),
+            'is_approved' => false,
         ]);
 
-        return redirect()->route('articles.show', $article)->with('status', 'Комментарий добавлен.');
+        return redirect()
+            ->route('articles.show', $article)
+            ->with('status', 'Комментарий отправлен и ожидает модерации.');
     }
 
     public function edit(Comment $comment)

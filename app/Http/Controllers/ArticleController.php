@@ -12,6 +12,7 @@ use App\Mail\ArticleCreatedMail;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
+use App\Jobs\VeryLongJob;
 
 class ArticleController extends Controller
 {
@@ -49,6 +50,11 @@ class ArticleController extends Controller
 
     // Сохраняем статью в базе данных
     $article = Article::create($data);
+    VeryLongJob::dispatch($article);
+
+    return redirect()
+    ->route('articles.show', $article)
+    ->with('status', 'Новость создана.');
 
     // Находим модератора
     $moderator = User::whereHas('role', function ($query) {

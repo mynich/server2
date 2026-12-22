@@ -1,14 +1,15 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\MainController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\CommentModerationController;
 
+// Главная страница
 Route::get('/', [ArticleController::class, 'index'])->name('home');
 
+// Статические страницы
 Route::get('/about', function () {
     return view('pages.about');
 })->name('about');
@@ -28,8 +29,9 @@ Route::get('/galery', function () {
     return view('pages.galery');
 })->name('galery');
 
-// Регистрация
+// Регистрация и вход
 Route::middleware('guest')->group(function () {
+
     Route::get('/register', [AuthController::class, 'create'])
         ->name('register');
 
@@ -43,17 +45,37 @@ Route::middleware('guest')->group(function () {
         ->name('login.store');
 });
 
-// Выход и управление статьями
+// Маршруты для авторизованных пользователей
 Route::middleware('auth:sanctum')->group(function () {
+
+    // Выход
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
+    // Управление статьями
     Route::resource('articles', ArticleController::class)
         ->except(['index', 'show']);
 
+    // Комментарии
     Route::resource('articles.comments', CommentController::class)
         ->shallow()
         ->only(['store', 'edit', 'update', 'destroy']);
+
+    // Модерация комментариев — только модератор
+    Route::middleware('can:moderate-comments')
+        ->prefix('moderation')
+        ->name('comments.moderation.')
+        ->group(function () {
+
+            Route::get('/comments', [CommentModerationController::class, 'index'])
+                ->name('index');
+
+            Route::patch('/comments/{comment}/approve', [CommentModerationController::class, 'approve'])
+                ->name('approve');
+
+            Route::delete('/comments/{comment}/reject', [CommentModerationController::class, 'reject'])
+                ->name('reject');
+        });
 });
 
 // Просмотр статей доступен всем

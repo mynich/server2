@@ -16,7 +16,7 @@ class UserSeeder extends Seeder
         $role = Role::where('name', Role::MODERATOR)->firstOrFail();
 
         User::updateOrCreate(
-            ['email' => 'moderator@example.com'],
+            ['email' => 'mynich.inst@mail.ru'],
             [
                 'name' => 'Модератор',
                 'password' => 'password', // хэшируется кастом 'hashed' в модели User

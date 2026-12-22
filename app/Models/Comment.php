@@ -10,7 +10,7 @@ class Comment extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['article_id', 'user_id', 'text'];
+    protected $fillable = ['article_id', 'user_id', 'text', 'is_approved'];
 
     public function article(): BelongsTo
     {

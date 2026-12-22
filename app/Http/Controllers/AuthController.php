@@ -3,19 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
+    // Форма входа
+    public function showLoginForm()
+    {
+        return view('auth.login');
+    }
+
+    // Форма регистрации
     public function create()
     {
         return view('auth.register');
     }
 
-    public function registration(Request $request)
+    // Регистрация пользователя
+    public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -23,15 +30,21 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:6'],
         ]);
 
+        $readerRole = Role::where('name', Role::READER)->firstOrFail();
+
         User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            'password' => $validated['password'],
+            'role_id' => $readerRole->id,
         ]);
 
-        return redirect('/signin')->with('status', 'Регистрация прошла успешно. Теперь войдите.');
+        return redirect()
+            ->route('login')
+            ->with('status', 'Регистрация прошла успешно. Теперь войдите.');
     }
 
+    // Вход пользователя
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -40,34 +53,28 @@ class AuthController extends Controller
         ]);
 
         if (!Auth::attempt($credentials)) {
-            return back()->withErrors([
-                'email' => 'Неверный email или пароль.',
-            ]);
+            return back()
+                ->withErrors([
+                    'email' => 'Неверный email или пароль.',
+                ])
+                ->onlyInput('email');
         }
 
         $request->session()->regenerate();
 
-        return redirect()->route('home');
+        return redirect()->intended(route('home'));
     }
 
+    // Выход пользователя
     public function logout(Request $request)
     {
-    $token = $request->session()->pull('auth_token');
-
-    if ($token) {
-        $accessToken = PersonalAccessToken::findToken($token);
-
-        if ($accessToken) {
-            $accessToken->delete();
-        }
-    }
-
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')
+        return redirect()
+            ->route('home')
             ->with('status', 'Вы вышли из системы.');
     }
 }
