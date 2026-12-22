@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\Article;
+use App\Models\Comment;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,13 +14,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        Article::factory(10)->create();
+        // роли и модератор
+        $this->call([
+            RoleSeeder::class,
+            UserSeeder::class,
+        ]);
 
-        // \App\Models\User::factory(10)->create();
+        // читатели, новости и комментарии
+        $readers = User::factory(5)->create();
+        $articles = Article::factory(10)->create();
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        Comment::factory(30)
+            ->recycle($articles)
+            ->recycle($readers)
+            ->create();
     }
 }

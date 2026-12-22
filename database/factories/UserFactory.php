@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -29,7 +30,25 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // по умолчанию новый пользователь — читатель
+            'role_id' => fn () => Role::firstOrCreate(
+                ['name' => Role::READER],
+                ['title' => 'Читатель']
+            )->id,
         ];
+    }
+
+    /**
+     * Пользователь с ролью модератора.
+     */
+    public function moderator(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role_id' => Role::firstOrCreate(
+                ['name' => Role::MODERATOR],
+                ['title' => 'Модератор']
+            )->id,
+        ]);
     }
 
     /**
