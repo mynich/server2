@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use App\Jobs\VeryLongJob;
+use App\Events\ArticleCreated;
 
 class ArticleController extends Controller
 {
@@ -40,32 +41,22 @@ class ArticleController extends Controller
     }
 
 
-    public function store(StoreArticleRequest $request)
-    {
-        $data = $request->safe()->only(['title', 'content']);
+   public function store(StoreArticleRequest $request)
+{
+    $data = $request->safe()->only(['title', 'content']);
 
     if ($request->hasFile('image')) {
         $data['image'] = $this->saveImage($request->file('image'));
     }
 
-    // Сохраняем статью в базе данных
+    // Создаём статью один раз
     $article = Article::create($data);
+
+    // Отправляем письмо модератору через очередь
     VeryLongJob::dispatch($article);
 
-    return redirect()
-    ->route('articles.show', $article)
-    ->with('status', 'Новость создана.');
-
-    // Находим модератора
-    $moderator = User::whereHas('role', function ($query) {
-        $query->where('name', Role::MODERATOR);
-    })->first();
-
-    // Отправляем письмо модератору
-    if ($moderator) {
-        Mail::to($moderator->email)
-            ->send(new ArticleCreatedMail($article));
-    }
+    // Отправляем событие через Pusher
+    ArticleCreated::dispatch($article);
 
     return redirect()
         ->route('articles.show', $article)
