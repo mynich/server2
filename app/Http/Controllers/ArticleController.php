@@ -2,37 +2,53 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
+use App\Models\User;
+use App\Models\Role;
 use App\Http\Requests\StoreArticleRequest;
 use App\Http\Requests\UpdateArticleRequest;
-use App\Models\Article;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
-use App\Mail\ArticleCreatedMail;
-use App\Models\Role;
-use App\Models\User;
-use Illuminate\Support\Facades\Mail;
 use App\Jobs\VeryLongJob;
 use App\Events\ArticleCreated;
+use App\Notifications\NewArticleNotification;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\Request;
 
 class ArticleController extends Controller
 {
-    private const IMAGE_PREFIX = 'article_';
-
     public function __construct()
     {
-        // index/show -> viewAny/view, create/store -> create, edit/update -> update, destroy -> delete
         $this->authorizeResource(Article::class, 'article');
     }
 
-    /**
-     * Список новостей с пагинацией (6 на страницу).
-     */
     public function index()
     {
-        $articles = Article::latest()->paginate(6);
+        $page = request()->get('page', 1);
 
-        return view('articles.index', ['articles' => $articles]);
+        $articles = Cache::remember(
+            'articles_page_' . $page,
+            3600,
+            function () {
+                return Article::latest()->paginate(6);
+            }
+        );
+
+        return view('articles.index', compact('articles'));
+    }
+
+    public function show(Article $article)
+    {
+        $cachedArticle = Cache::rememberForever(
+            'article_' . $article->id,
+            function () use ($article) {
+                return $article->load('comments.user');
+            }
+        );
+
+        return view('articles.show', [
+            'article' => $cachedArticle
+        ]);
     }
 
     public function create()
@@ -40,81 +56,78 @@ class ArticleController extends Controller
         return view('articles.create');
     }
 
-
-   public function store(StoreArticleRequest $request)
-{
-    $data = $request->safe()->only(['title', 'content']);
-
-    if ($request->hasFile('image')) {
-        $data['image'] = $this->saveImage($request->file('image'));
-    }
-
-    // Создаём статью один раз
-    $article = Article::create($data);
-
-    // Отправляем письмо модератору через очередь
-    VeryLongJob::dispatch($article);
-
-    // Отправляем событие через Pusher
-    ArticleCreated::dispatch($article);
-
-    return redirect()
-        ->route('articles.show', $article)
-        ->with('status', 'Новость создана.');
-    }
-    
-    public function show(Article $article)
-    {
-        $article->load('comments.user');
-
-        return view('articles.show', ['article' => $article]);
-    }
-
-    public function edit(Article $article)
-    {
-        return view('articles.edit', ['article' => $article]);
-    }
-
-    public function update(UpdateArticleRequest $request, Article $article)
+    public function store(StoreArticleRequest $request)
     {
         $data = $request->safe()->only(['title', 'content']);
 
         if ($request->hasFile('image')) {
-            $this->deleteImage($article->image);
+            $data['image'] = $this->saveImage($request->file('image'));
+        }
+
+        $article = Article::create($data);
+
+        $readers = User::whereHas('role', function ($query) {
+            $query->where('name', Role::READER);
+        })
+        ->where('id', '!=', $request->user()->id)
+        ->get();
+
+        Notification::send(
+            $readers,
+            new NewArticleNotification($article)
+        );
+
+        VeryLongJob::dispatch($article);
+        ArticleCreated::dispatch($article);
+
+        Cache::flush();
+
+        return redirect()
+            ->route('articles.show', $article)
+            ->with('status', 'Новость создана.');
+    }
+
+    public function edit(Article $article)
+    {
+        return view('articles.edit', compact('article'));
+    }
+
+    public function update(
+        UpdateArticleRequest $request,
+        Article $article
+    ) {
+        $data = $request->safe()->only(['title', 'content']);
+
+        if ($request->hasFile('image')) {
+            if ($article->image) {
+                Storage::disk('public')->delete($article->image);
+            }
+
             $data['image'] = $this->saveImage($request->file('image'));
         }
 
         $article->update($data);
 
-        return redirect()->route('articles.show', $article)->with('status', 'Новость обновлена.');
+        Cache::flush();
+
+        return redirect()
+            ->route('articles.show', $article)
+            ->with('status', 'Новость обновлена.');
     }
 
-    /**
-     * Комментарии удаляются вместе со статьёй (cascadeOnDelete + событие deleting в модели).
-     */
     public function destroy(Article $article)
     {
-        $this->deleteImage($article->image);
         $article->delete();
 
-        return redirect()->route('articles.index')->with('status', 'Новость удалена.');
+        Cache::flush();
+
+        return redirect()
+            ->route('home')
+            ->with('status', 'Новость удалена.');
     }
 
-    private function saveImage(UploadedFile $file): string
+    private function saveImage($image): string
     {
-        $name = self::IMAGE_PREFIX . Str::uuid() . '.' . $file->extension();
-        $file->move(public_path('images'), $name);
-
-        return $name;
-    }
-
-    /**
-     * Удаляем только загруженные через форму файлы, а не картинки-заготовки из public/images.
-     */
-    private function deleteImage(?string $name): void
-    {
-        if ($name && str_starts_with($name, self::IMAGE_PREFIX)) {
-            File::delete(public_path('images/' . $name));
-        }
+        return $image->store('articles', 'public');
     }
 }

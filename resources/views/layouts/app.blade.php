@@ -156,6 +156,66 @@
         }
 
         .comment small { color: #888; }
+
+        /* Выпадающий список уведомлений */
+        .notifications-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .notifications-dropdown summary {
+            cursor: pointer;
+            list-style: none;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .notifications-dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .notification-count {
+            display: inline-block;
+            background: #e74c3c;
+            color: #fff;
+            border-radius: 50%;
+            padding: 1px 7px;
+            font-size: 12px;
+            margin-left: 4px;
+        }
+
+        .notifications-list {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 240px;
+            max-width: 320px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px #0002;
+            z-index: 1000;
+            padding: 8px;
+        }
+
+        .notifications-list a {
+            display: block;
+            padding: 10px;
+            color: #2c3e50;
+            text-decoration: none;
+            border-radius: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .notifications-list a:hover {
+            background: #ecf0f1;
+            text-decoration: none;
+        }
+
+        .notifications-list p {
+            padding: 10px;
+            color: #666;
+        }
     </style>
 </head>
 
@@ -186,6 +246,28 @@
             @endguest
 
             @auth
+                {{-- Выпадающий список уведомлений --}}
+                <details class="notifications-dropdown">
+                    <summary>
+                        Уведомления
+                        @if (auth()->user()->unreadNotifications->count() > 0)
+                            <span class="notification-count">
+                                {{ auth()->user()->unreadNotifications->count() }}
+                            </span>
+                        @endif
+                    </summary>
+
+                    <div class="notifications-list">
+                        @forelse (auth()->user()->unreadNotifications as $notification)
+                            <a href="{{ route('notifications.open', $notification->id) }}">
+                                {{ $notification->data['article_title'] ?? 'Новая статья' }}
+                            </a>
+                        @empty
+                            <p>Нет новых уведомлений</p>
+                        @endforelse
+                    </div>
+                </details>
+
                 <span class="user">
                     {{ Auth::user()->name }}
                     ({{ Auth::user()->role?->title ?? 'без роли' }})

@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\CommentModerationController;
+use App\Http\Controllers\NotificationController;
 
 // Главная страница
 Route::get('/', [ArticleController::class, 'index'])->name('home');
@@ -31,7 +32,6 @@ Route::get('/galery', function () {
 
 // Регистрация и вход
 Route::middleware('guest')->group(function () {
-
     Route::get('/register', [AuthController::class, 'create'])
         ->name('register');
 
@@ -47,6 +47,9 @@ Route::middleware('guest')->group(function () {
 
 // Маршруты для авторизованных пользователей
 Route::middleware('auth:sanctum')->group(function () {
+    // Уведомления
+    Route::get('/notifications/{id}', [NotificationController::class, 'open'])
+        ->name('notifications.open');
 
     // Выход
     Route::post('/logout', [AuthController::class, 'logout'])
@@ -66,7 +69,6 @@ Route::middleware('auth:sanctum')->group(function () {
         ->prefix('moderation')
         ->name('comments.moderation.')
         ->group(function () {
-
             Route::get('/comments', [CommentModerationController::class, 'index'])
                 ->name('index');
 
@@ -80,4 +82,5 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Просмотр статей доступен всем
 Route::resource('articles', ArticleController::class)
-    ->only(['index', 'show']);
+    ->only(['index', 'show'])
+    ->middleware('track.article.views');
