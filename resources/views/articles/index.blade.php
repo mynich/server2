@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Новости')
@@ -13,7 +12,9 @@
 
                 @if ($article->image)
                     <img
-                        src="{{ asset('images/' . $article->image) }}"
+                    src="{{ file_exists(public_path('images/' . $article->image))
+                        ? asset('images/' . $article->image)
+                        : asset('storage/' . $article->image) }}"
                         alt="{{ $article->title }}"
                         style="width: 100%; height: 200px; object-fit: cover;"
                     >
@@ -36,6 +37,7 @@
         @endforelse
 
     </div>
+
     <style>
         nav[role="navigation"] svg {
             width: 20px !important;
@@ -43,6 +45,7 @@
             display: inline-block;
         }
     </style>
+
     <div style="margin-top: 25px;">
         {{ $articles->links() }}
     </div>

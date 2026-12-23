@@ -1,0 +1,54 @@
+[90m= [39m[34;4mIlluminate\Database\Eloquent\Collection[39;24m {#8071
+    [34mall[39m: [
+      [34;4mApp\Models\Article[39;24m {#8072
+        [34mid[39m: [35m36[39m,
+        [34mtitle[39m: [32m"[39m[32mБарсик в шоке[39m[32m"[39m,
+        [34mimage[39m: [32m"[39m[32marticles/S9afGPglBGdobo3D2RqI6VMpazH8pVNb26pkunyS.webp[39m[32m"[39m,
+      },
+      [34;4mApp\Models\Article[39;24m {#8073
+        [34mid[39m: [35m32[39m,
+        [34mtitle[39m: [32m"[39m[32mКотик[39m[32m"[39m,
+        [34mimage[39m: [32m"[39m[32marticle_e5da6a19-cc7b-4f50-b517-238a28d75856.jpg[39m[32m"[39m,
+      },
+      [34;4mApp\Models\Article[39;24m {#8074
+        [34mid[39m: [35m31[39m,
+        [34mtitle[39m: [32m"[39m[32mсссс[39m[32m"[39m,
+        [34mimage[39m: [32m"[39m[32marticle_39c85c1b-4b0d-40e6-a4dd-c1f29f2f2ca4.jpg[39m[32m"[39m,
+      },
+      [34;4mApp\Models\Article[39;24m {#8075
+        [34mid[39m: [35m19[39m,
+        [34mtitle[39m: [32m"[39m[32mEa cupiditate earum aut sint[39m[32m"[39m,
+        [34mimage[39m: [36mnull[39m,
+      },
+      [34;4mApp\Models\Article[39;24m {#8076
+        [34mid[39m: [35m12[39m,
+        [34mtitle[39m: [32m"[39m[32mLaboriosam quia consequatur quod ex nihil cum[39m[32m"[39m,
+        [34mimage[39m: [36mnull[39m,
+      },
+      [34;4mApp\Models\Article[39;24m {#8077
+        [34mid[39m: [35m14[39m,
+        [34mtitle[39m: [32m"[39m[32mSed enim qui et aspernatur dolores[39m[32m"[39m,
+        [34mimage[39m: [32m"[39m[32mpreview.jpg[39m[32m"[39m,
+      },
+      [34;4mApp\Models\Article[39;24m {#8078
+        [34mid[39m: [35m13[39m,
+        [34mtitle[39m: [32m"[39m[32mQuaerat sequi consequatur molestias magni similique odio[39m[32m"[39m,
+        [34mimage[39m: [32m"[39m[32mpreview.jpg[39m[32m"[39m,
+      },
+      [34;4mApp\Models\Article[39;24m {#8079
+        [34mid[39m: [35m10[39m,
+        [34mtitle[39m: [32m"[39m[32mDebitis quas molestiae accusantium eum nisi sunt adipisci id[39m[32m"[39m,
+        [34mimage[39m: [32m"[39m[32mpreview.jpg[39m[32m"[39m,
+      },
+      [34;4mApp\Models\Article[39;24m {#8080
+        [34mid[39m: [35m15[39m,
+        [34mtitle[39m: [32m"[39m[32mNeque dicta enim ut atque consequuntur incidunt sequi[39m[32m"[39m,
+        [34mimage[39m: [32m"[39m[32mpreview.jpg[39m[32m"[39m,
+      },
+      [34;4mApp\Models\Article[39;24m {#8081
+        [34mid[39m: [35m4[39m,
+        [34mtitle[39m: [32m"[39m[32mFacere atque nobis distinctio error qui et omnis[39m[32m"[39m,
+        [34mimage[39m: [32m"[39m[32mpreview.jpg[39m[32m"[39m,
+      },
+    ],
+  }
